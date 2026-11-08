@@ -15,11 +15,11 @@ import { Selection } from "@/components/common/Selection";
 import { FeatureConfigSelection } from "@/components/ui/FeatureConfigSelection";
 function EditActivity() {
   const activityToEdit = useTimeTrackingSelectedActivity(
-    (s) => s.activityToEdit
+    (s) => s.activityToEdit,
   );
   const globalStyle = useGlobalStyleStore((s) => s.globalStyle);
   const timeTrackingFeatureConfig = useFeatureConfigs(
-    (s) => s.timeTrackingFeatureConfig
+    (s) => s.timeTrackingFeatureConfig,
   );
   const updateAcitivty = useCallback(
     debounce((updatedActivity: ARCTasksType) => {
@@ -32,7 +32,7 @@ function EditActivity() {
           ["itme", "taskID"],
           updatedActivity.itme.taskID,
           updatedActivity,
-          "replace"
+          "replace",
         )
         .catch((error) => {
           console.error("Failed to update activity:", error);
@@ -49,10 +49,10 @@ function EditActivity() {
           return fcItem;
         });
       featureConfigApi.setTimeTrackingFeatureConfig(
-        updatedTimeTrackingFeatureConfig
+        updatedTimeTrackingFeatureConfig,
       );
     }, 300),
-    [activityToEdit]
+    [activityToEdit],
   );
 
   const getCategoryForActivity = useCallback(
@@ -72,7 +72,7 @@ function EditActivity() {
       });
       return category ? category : "Unknown Category";
     },
-    [timeTrackingFeatureConfig]
+    [timeTrackingFeatureConfig],
   );
 
   return (
@@ -92,7 +92,7 @@ function EditActivity() {
               inputProps={{ selectionBoxStyle: { width: "100%" } }}
               labelKeys={["itme", "name"]}
               values={timeTrackingFeatureConfig.filter(
-                (item: any) => item.type === "taskCategory"
+                (item: any) => item.type === "taskCategory",
               )}
               value={getCategoryForActivity(activityToEdit)}
               onChange={(category: ARCCategoryType) => {
@@ -106,7 +106,7 @@ function EditActivity() {
                 const timeTrackingSelectedActivityApi =
                   useTimeTrackingSelectedActivity.getState();
                 timeTrackingSelectedActivityApi.setActivityToEdit(
-                  updatedActivity
+                  updatedActivity,
                 );
 
                 updateAcitivty(updatedActivity);

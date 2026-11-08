@@ -821,7 +821,6 @@ const dataRetrivalApi = create<DataRetrivalApi>((set, get) => ({
         const decodedStringData = charCodeArrayToString(encodedArray);
         try {
           const parsedData = JSON.parse(decodedStringData) as any[];
-          const chunkId = encryptedChunks[ix].id;
           const updatedDecryptedData: any = [...decryptedData, ...parsedData];
           const localDataMatchIndex = parsedData.findIndex((item) => {
             const value = getValueByKeys(item, keyPath);

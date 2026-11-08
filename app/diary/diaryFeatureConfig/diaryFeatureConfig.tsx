@@ -14,6 +14,8 @@ import { EditDeco } from "@/components/deco/EditDeco";
 import { TrashIcon } from "@/components/deco/TrashIcon";
 import Text from "@/components/common/Text";
 import { deleteDiaryFeatureConfig } from "../utils/deleteDiaryFeatureConfig";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { featureConfigListFadeInAnimationDuration } from "@/constants/animations";
 function DiaryFeatureConfig() {
   const diaryFeatureConfig = useFeatureConfigs(
     (fc) => fc.personalDiaryFeatureConfig,
@@ -65,7 +67,7 @@ function DiaryFeatureConfig() {
             router.push("/diary/diaryFeatureConfig/diaryFeatureConfigEdit");
           }}
           style={{
-            height: 55,
+            height: 65,
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -131,22 +133,32 @@ function DiaryFeatureConfig() {
         keyboardDismissMode={false}
         style={{ ...styles.container, height: "100%" }}
       >
-        <ReversedListWithControls
-          data={diaryFeatureConfig}
-          showSearchBar={true}
-          estimatedItemSize={60}
-          renderItem={renderItem}
-          showBackButton={true}
-          searchKeys={["name"]}
-          onBackButtonClick={() => {
-            router.back();
+        <Animated.View
+          entering={FadeIn.duration(featureConfigListFadeInAnimationDuration)}
+          style={{
+            flexGrow: 1,
+            height: "100%",
+            display: "flex",
+            width: "100%",
           }}
-          showActionButton={true}
-          onActionButtonClick={addNewStatus}
-          searchBarPlaceholder="Search status"
-          extraData={longSelectIndex}
-          ItemSeparatorComponent={() => <View style={{ height: 5 }}></View>}
-        ></ReversedListWithControls>
+        >
+          <ReversedListWithControls
+            data={diaryFeatureConfig}
+            showSearchBar={true}
+            estimatedItemSize={65}
+            renderItem={renderItem}
+            showBackButton={true}
+            searchKeys={["name"]}
+            onBackButtonClick={() => {
+              router.back();
+            }}
+            showActionButton={true}
+            onActionButtonClick={addNewStatus}
+            searchBarPlaceholder="Search status"
+            extraData={longSelectIndex}
+            ItemSeparatorComponent={() => <View style={{ height: 5 }}></View>}
+          ></ReversedListWithControls>
+        </Animated.View>
       </ThemedView>
     </>
   );

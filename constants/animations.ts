@@ -1,2 +1,3 @@
 const layoutAnimationsDuration = 125;
-export { layoutAnimationsDuration };
+const featureConfigListFadeInAnimationDuration = 200;
+export { layoutAnimationsDuration, featureConfigListFadeInAnimationDuration };

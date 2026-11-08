@@ -8,6 +8,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { FeatureConfigColorInput } from "@/components/ui/FeatureConfigColorInput";
 import FeatureConfigEmptySettingPage from "@/components/ui/FeatureConfigEmptySettingPage";
 import { FeatureConfigValueInput } from "@/components/ui/FeatureConfigValueInput";
+import { featureConfigListFadeInAnimationDuration } from "@/constants/animations";
 import { TessStatusType } from "@/constants/CommonTypes";
 import { dataRetrivalApi } from "@/stores/dataRetriavalApi";
 import { useFeatureConfigs } from "@/stores/featureConfigs";
@@ -16,6 +17,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { v4 } from "uuid";
 
 function statusEditor() {
@@ -249,196 +251,211 @@ function statusEditor() {
 
   return (
     <ThemedView style={{ ...styles.container, height: "100%" }}>
-      {isPickingStatus ? (
-        <ReversedListWithControls
-          key={dayPlannerFeatureConfig.filter((r) => !r.deleted).length}
-          showActionButton={true}
-          ItemSeparatorComponent={separator}
-          extraData={longSelectIndex}
-          onActionButtonClick={createNewStatus}
-          searchKeys={["name"]}
-          renderItem={({ item, index }) => {
-            const typedItem = item as TessStatusType;
-            const isSelected = longSelectIndex === index;
-            if (typedItem.deleted) {
-              return null;
-            }
-            return (
-              <Button
-                onLongPress={() => {
-                  setLongSelectIndex(index);
-                }}
-                textStyle={{ textAlign: "left", paddingLeft: 10 }}
-                onClick={() => {
-                  if (isSelected) {
-                    setLongSelectIndex(null);
-                    return;
-                  }
-                  setStatusToEdit(typedItem);
-                  setIsPickingStatus(false);
-                }}
-                style={{
-                  height: 55,
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  flexDirection: "row",
-                }}
-                label={typedItem.name}
-              >
-                {isSelected ? (
-                  <View
-                    style={{
-                      position: "absolute",
-                      right: 0,
-                      display: "flex",
-                      flexDirection: "row",
-                      height: "100%",
-                    }}
-                  >
-                    <Text
-                      style={{ marginRight: 12, zIndex: -1 }}
-                      fontSize={globalStyle.regularMobileFont}
-                      label="Cancel"
-                    ></Text>
-                    <Button
-                      onClick={() => {
-                        handleStatusUpdate("deleted", true, typedItem.statusID);
-                        setLongSelectIndex(null);
-                      }}
+      <Animated.View
+        entering={FadeIn.duration(featureConfigListFadeInAnimationDuration)}
+        style={{
+          flexGrow: 1,
+          height: "100%",
+          display: "flex",
+          width: "100%",
+        }}
+      >
+        {isPickingStatus ? (
+          <ReversedListWithControls
+            key={dayPlannerFeatureConfig.filter((r) => !r.deleted).length}
+            showActionButton={true}
+            estimatedItemSize={65}
+            ItemSeparatorComponent={separator}
+            extraData={longSelectIndex}
+            onActionButtonClick={createNewStatus}
+            searchKeys={["name"]}
+            renderItem={({ item, index }) => {
+              const typedItem = item as TessStatusType;
+              const isSelected = longSelectIndex === index;
+              if (typedItem.deleted) {
+                return null;
+              }
+              return (
+                <Button
+                  onLongPress={() => {
+                    setLongSelectIndex(index);
+                  }}
+                  textStyle={{ textAlign: "left", paddingLeft: 10 }}
+                  onClick={() => {
+                    if (isSelected) {
+                      setLongSelectIndex(null);
+                      return;
+                    }
+                    setStatusToEdit(typedItem);
+                    setIsPickingStatus(false);
+                  }}
+                  style={{
+                    height: 65,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    flexDirection: "row",
+                  }}
+                  label={typedItem.name}
+                >
+                  {isSelected ? (
+                    <View
                       style={{
-                        zIndex: 3,
-                        width: 80,
-                        borderRadius: 0,
-                        borderWidth: 0,
-                        borderLeftWidth: 1,
-                        height: "100%",
+                        position: "absolute",
+                        right: 0,
                         display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
+                        flexDirection: "row",
+                        height: "100%",
                       }}
                     >
-                      <TrashIcon
-                        height={25}
-                        width={"100%"}
-                        color={globalStyle.errorColor}
-                      ></TrashIcon>
-                    </Button>
-                  </View>
-                ) : (
-                  <EditDeco
-                    height={35}
-                    width={35}
-                    style={{ position: "absolute", right: 10, zIndex: -1 }}
-                  ></EditDeco>
-                )}
-              </Button>
-            );
-          }}
-          showBackButton={true}
-          onBackButtonClick={() => {
-            router.back();
-          }}
-          showSearchBar={true}
-          data={dayPlannerFeatureConfig.filter(
-            (r: TessStatusType) => !r.deleted,
-          )}
-        ></ReversedListWithControls>
-      ) : (
-        <FeatureConfigEmptySettingPage
-          bototmHeaderLabel="Edit Task Status"
-          bottomHeaderButtonOnPress={() => {
-            setStatusToEdit(null);
-            setIsPickingStatus(true);
-          }}
-        >
-          <View
-            style={{
-              width: "100%",
-              height: 55,
-              marginBottom: 10,
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "space-between",
-              borderWidth: 1,
-              borderRadius: globalStyle.borderRadius,
-              borderColor: getCurrentColors().color,
+                      <Text
+                        style={{ marginRight: 12, zIndex: -1 }}
+                        fontSize={globalStyle.regularMobileFont}
+                        label="Cancel"
+                      ></Text>
+                      <Button
+                        onClick={() => {
+                          handleStatusUpdate(
+                            "deleted",
+                            true,
+                            typedItem.statusID,
+                          );
+                          setLongSelectIndex(null);
+                        }}
+                        style={{
+                          zIndex: 3,
+                          width: 80,
+                          borderRadius: 0,
+                          borderWidth: 0,
+                          borderLeftWidth: 1,
+                          height: "100%",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      >
+                        <TrashIcon
+                          height={25}
+                          width={"100%"}
+                          color={globalStyle.errorColor}
+                        ></TrashIcon>
+                      </Button>
+                    </View>
+                  ) : (
+                    <EditDeco
+                      height={35}
+                      width={35}
+                      style={{ position: "absolute", right: 10, zIndex: -1 }}
+                    ></EditDeco>
+                  )}
+                </Button>
+              );
+            }}
+            showBackButton={true}
+            onBackButtonClick={() => {
+              router.back();
+            }}
+            showSearchBar={true}
+            data={dayPlannerFeatureConfig.filter(
+              (r: TessStatusType) => !r.deleted,
+            )}
+          ></ReversedListWithControls>
+        ) : (
+          <FeatureConfigEmptySettingPage
+            bototmHeaderLabel="Edit Task Status"
+            bottomHeaderButtonOnPress={() => {
+              setStatusToEdit(null);
+              setIsPickingStatus(true);
             }}
           >
-            <TextInput
-              defaultValue={"Example Task"}
-              onChange={(e) => {}}
-              readOnly={true}
-              textAlign="left"
-              color={getCurrentColors().textColor}
+            <View
               style={{
-                position: "absolute",
-                left: 0,
-                flexGrow: 1,
-                height: "100%",
-                backgroundColor: "#00000000",
-                borderWidth: 0,
-                width: "64%",
+                width: "100%",
+                height: 55,
+                marginBottom: 10,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "space-between",
+                borderWidth: 1,
+                borderRadius: globalStyle.borderRadius,
+                borderColor: getCurrentColors().color,
               }}
-            ></TextInput>
-            <Button
-              style={{
-                width: "35%",
-                position: "absolute",
-                right: 10,
-                height: "100%",
-                borderWidth: 0,
+            >
+              <TextInput
+                defaultValue={"Example Task"}
+                onChange={(e) => {}}
+                readOnly={true}
+                textAlign="left"
+                color={getCurrentColors().textColor}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  flexGrow: 1,
+                  height: "100%",
+                  backgroundColor: "#00000000",
+                  borderWidth: 0,
+                  width: "64%",
+                }}
+              ></TextInput>
+              <Button
+                style={{
+                  width: "35%",
+                  position: "absolute",
+                  right: 10,
+                  height: "100%",
+                  borderWidth: 0,
+                }}
+                androidRippleColor={null}
+              ></Button>
+              <Text
+                style={{
+                  width: "35%",
+                  position: "absolute",
+                  right: 10,
+                  height: "50%",
+                  paddingBottom: 3,
+                  paddingTop: 3,
+                  zIndex: -1,
+                }}
+                color={getCurrentColors().textColor}
+                label={"Example"}
+                backgroundColor={getCurrentColors().color + 35}
+                fontSize={15}
+              ></Text>
+            </View>
+            <FeatureConfigValueInput
+              value={statusToEdit?.completionEffect.toString() || ""}
+              onChange={(e) => {
+                handleStatusUpdate("completionEffect", parseFloat(e));
               }}
-              androidRippleColor={null}
-            ></Button>
-            <Text
-              style={{
-                width: "35%",
-                position: "absolute",
-                right: 10,
-                height: "50%",
-                paddingBottom: 3,
-                paddingTop: 3,
-                zIndex: -1,
+              inputType="text"
+              label="Completion Score"
+            ></FeatureConfigValueInput>
+            <FeatureConfigColorInput
+              value={getCurrentColors().textColor}
+              onChange={(e) => {
+                updateColorValue("textColor", e);
               }}
-              color={getCurrentColors().textColor}
-              label={"Example"}
-              backgroundColor={getCurrentColors().color + 35}
-              fontSize={15}
-            ></Text>
-          </View>
-          <FeatureConfigValueInput
-            value={statusToEdit?.completionEffect.toString() || ""}
-            onChange={(e) => {
-              handleStatusUpdate("completionEffect", parseFloat(e));
-            }}
-            inputType="text"
-            label="Completion Score"
-          ></FeatureConfigValueInput>
-          <FeatureConfigColorInput
-            value={getCurrentColors().textColor}
-            onChange={(e) => {
-              updateColorValue("textColor", e);
-            }}
-            label="Text Color"
-          ></FeatureConfigColorInput>
-          <FeatureConfigColorInput
-            value={getCurrentColors().color}
-            onChange={(e) => {
-              updateColorValue("color", e);
-            }}
-            label="Color"
-          ></FeatureConfigColorInput>
-          <FeatureConfigValueInput
-            value={statusToEdit?.name}
-            onChange={(e) => {
-              handleStatusUpdate("name", e);
-            }}
-            inputType="text"
-            label="Name"
-          ></FeatureConfigValueInput>
-        </FeatureConfigEmptySettingPage>
-      )}
+              label="Text Color"
+            ></FeatureConfigColorInput>
+            <FeatureConfigColorInput
+              value={getCurrentColors().color}
+              onChange={(e) => {
+                updateColorValue("color", e);
+              }}
+              label="Color"
+            ></FeatureConfigColorInput>
+            <FeatureConfigValueInput
+              value={statusToEdit?.name}
+              onChange={(e) => {
+                handleStatusUpdate("name", e);
+              }}
+              inputType="text"
+              label="Name"
+            ></FeatureConfigValueInput>
+          </FeatureConfigEmptySettingPage>
+        )}
+      </Animated.View>
     </ThemedView>
   );
 }

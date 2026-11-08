@@ -19,6 +19,7 @@ import { TessStatusType } from "@/constants/CommonTypes";
 //@ts-ignore
 import FuzzySearch from "fuzzy-search";
 import { AddIcon } from "../deco/AddIcon";
+import { Dropdown } from "../deco/Dropdown";
 
 type ReversedListWithControlsProps = {
   data: any[];
@@ -34,6 +35,7 @@ type ReversedListWithControlsProps = {
   estimatedItemSize?: number;
   searchBarPlaceholder?: string;
   backButtonLabel?: string;
+  showBackButtonIcon?: boolean;
 };
 
 function ReversedListWithControls({
@@ -48,6 +50,7 @@ function ReversedListWithControls({
   onActionButtonClick = () => {},
   ItemSeparatorComponent,
   backButtonLabel = "Back",
+  showBackButtonIcon = true,
   estimatedItemSize = 55,
   searchBarPlaceholder = "Search",
 }: ReversedListWithControlsProps) {
@@ -70,7 +73,7 @@ function ReversedListWithControls({
     } else {
       setCurrentData(data);
     }
-  }, [searchFilter]);
+  }, [searchFilter, data]);
 
   const customFadeInUp = useCallback((duration: number) => {
     return FadeInUp.duration(duration);
@@ -101,7 +104,6 @@ function ReversedListWithControls({
         ></Animated.View>
       )}
       <Animated.View
-        entering={customFadeInUp(layoutAnimationsDuration)}
         style={{
           position: "relative",
           width: "100%",
@@ -135,59 +137,15 @@ function ReversedListWithControls({
             }}
           ></Text>
         )}
-        {showActionButton && (
-          <Animated.View
-            entering={FadeInDown.delay(150).duration(120)}
-            style={{
-              height: 45,
-              width: "20%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              position: "absolute",
-              bottom: 5,
-              right: 0,
-            }}
-          >
-            <Button
-              onClick={showActionButton ? onActionButtonClick : () => {}}
-              style={{
-                height: "100%",
-                width: "100%",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                flexDirection: "row",
-                position: "absolute",
-                bottom: 0,
-                right: 0,
-              }}
-              label=""
-            >
-              <View
-                style={{
-                  position: "absolute",
-                  width: "100%",
-                  borderRadius: globalStyle.globalStyle.borderRadius,
-                  height: "100%",
-                  backgroundColor:
-                    globalStyle.globalStyle.foregroundContrastColor,
-                }}
-              ></View>
-              <AddIcon
-                color={globalStyle.globalStyle.foregroundContrastTextColor}
-                height={20}
-                width={20}
-              ></AddIcon>
-            </Button>
-          </Animated.View>
-        )}
       </Animated.View>
       <Animated.View
         entering={customFadeInDown(layoutAnimationsDuration)}
         style={{
-          marginTop: 5,
-          height: 60,
+          marginTop: 10,
+          paddingTop: 10,
+          borderTopColor: globalStyle.globalStyle.colorAccent + "80",
+          borderTopWidth: 1,
+          height: 70,
           width: "100%",
           display: "flex",
           justifyContent: "center",
@@ -202,14 +160,20 @@ function ReversedListWithControls({
               height: "100%",
               width: "20%",
               marginBottom: 0,
+              borderTopWidth: 0,
+              borderBottomWidth: 0,
               bottom: 0,
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
             }}
-            label={backButtonLabel}
+            label={showBackButtonIcon === false ? backButtonLabel : ""}
             onClick={onBackButtonClick}
-          ></Button>
+          >
+            {showBackButtonIcon && (
+              <Dropdown style={{ transform: [{ rotate: "90deg" }] }}></Dropdown>
+            )}
+          </Button>
         )}
         <View
           style={{
@@ -225,6 +189,7 @@ function ReversedListWithControls({
               const text = e.nativeEvent.text;
               setSearchFilter(text);
             }}
+            placeholderTextColor={globalStyle.globalStyle.textColorAccent}
             style={{
               color: globalStyle.globalStyle.textColor,
               height: "100%",
@@ -243,6 +208,35 @@ function ReversedListWithControls({
             style={{ position: "absolute", left: 8, zIndex: -1 }}
           ></SearchIcon>
         </View>
+        {showActionButton && (
+          <Button
+            onClick={showActionButton ? onActionButtonClick : () => {}}
+            style={{
+              height: "100%",
+              width: "20%",
+              display: "flex",
+              borderTopWidth: 0,
+              borderBottomWidth: 0,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+            label=""
+          >
+            <View
+              style={{
+                position: "absolute",
+                width: "100%",
+                borderRadius: globalStyle.globalStyle.borderRadius,
+                height: "100%",
+              }}
+            ></View>
+            <AddIcon
+              color={globalStyle.globalStyle.color}
+              height={20}
+              width={20}
+            ></AddIcon>
+          </Button>
+        )}
       </Animated.View>
       {virtualKeyboardApi.isVisible && (
         <Animated.View style={{ height: 25, width: "100%" }}></Animated.View>

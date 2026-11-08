@@ -225,7 +225,7 @@ function DayPlannerCard() {
       <View
         style={{
           width: "100%",
-          height: "55px",
+          height: 55,
           display: "flex",
           flexDirection: "row",
           justifyContent: "center",

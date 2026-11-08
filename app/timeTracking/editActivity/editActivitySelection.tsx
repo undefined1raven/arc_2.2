@@ -16,6 +16,8 @@ import { EditDeco } from "@/components/deco/EditDeco";
 import { useGlobalStyleStore } from "@/stores/globalStyles";
 import { TrashIcon } from "@/components/deco/TrashIcon";
 import Text from "@/components/common/Text";
+import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { featureConfigListFadeInAnimationDuration } from "@/constants/animations";
 
 function EditActivitiySelection() {
   const timeTrackingFeatureConfig = useFeatureConfigs(
@@ -50,11 +52,11 @@ function EditActivitiySelection() {
     const selectedCategoryToEditApi =
       useTimeTrackingSelectedActivity.getState();
 
-    selectedCategoryToEditApi.setActivityToEdit(newAcivity);
-
     dataRetrivalAPI
       .appendFeatureConfigEntry("timeTracking", newAcivity)
       .then((r) => {
+        console.log("ADDDED----------------------", r);
+        selectedCategoryToEditApi.setActivityToEdit(newAcivity);
         router.push("/timeTracking/editActivity/editActivity");
       })
       .catch((e) => {
@@ -66,21 +68,35 @@ function EditActivitiySelection() {
     const currentTimeTrackingFeatureConfig =
       useFeatureConfigs.getState().timeTrackingFeatureConfig;
 
+    const activityToUpdateIndex = currentTimeTrackingFeatureConfig.findIndex(
+      (activity: ARCTasksType) => activity.itme.taskID === activityId,
+    );
+
+    if (activityToUpdateIndex === -1) {
+      return;
+    }
+
+    const activityToUpdate =
+      currentTimeTrackingFeatureConfig[activityToUpdateIndex];
+
+    activityToUpdate.itme.deleted = true;
+
+    currentTimeTrackingFeatureConfig[activityToUpdateIndex] = activityToUpdate;
+
     const deletionRes = await dataRetrivalApi
       .getState()
       .modifyFeatureConfig(
         "timeTracking",
-        ["id"],
+        ["itme", "taskID"],
         activityId,
-        undefined,
-        "delete",
+        activityToUpdate,
+        "replace",
       );
 
     if (deletionRes.status === "success") {
-      const updatedFC = currentTimeTrackingFeatureConfig.filter(
-        (itemFC) => itemFC.itme.taskID !== activityId,
-      );
-      useFeatureConfigs.getState().setTimeTrackingFeatureConfig(updatedFC);
+      useFeatureConfigs
+        .getState()
+        .setTimeTrackingFeatureConfig(currentTimeTrackingFeatureConfig);
     }
   }, []);
 
@@ -176,21 +192,36 @@ function EditActivitiySelection() {
   return (
     <>
       <ThemedView style={{ ...styles.container, height: "100%" }}>
-        <ReversedListWithControls
-          estimatedItemSize={65}
-          showActionButton={true}
-          extraData={selectionIndex}
-          ItemSeparatorComponent={separator}
-          renderItem={(item) => renderItem(item)}
-          onActionButtonClick={createNewActivity}
-          showSearchBar={true}
-          searchKeys={["itme.name"]}
-          showBackButton={true}
-          onBackButtonClick={() => {
-            router.back();
+        <Animated.View
+          entering={FadeIn.duration(featureConfigListFadeInAnimationDuration)}
+          style={{
+            flexGrow: 1,
+            height: "100%",
+            display: "flex",
+            width: "100%",
           }}
-          data={timeTrackingFeatureConfig.filter((r) => r.type === "task")}
-        ></ReversedListWithControls>
+        >
+          <ReversedListWithControls
+            estimatedItemSize={65}
+            showActionButton={true}
+            extraData={{
+              selectionIndex,
+              timeTrackingFeatureConfig,
+            }}
+            ItemSeparatorComponent={separator}
+            renderItem={(item) => renderItem(item)}
+            onActionButtonClick={createNewActivity}
+            showSearchBar={true}
+            searchKeys={["itme.name"]}
+            showBackButton={true}
+            onBackButtonClick={() => {
+              router.back();
+            }}
+            data={timeTrackingFeatureConfig.filter(
+              (r) => r.type === "task" && r.itme.deleted === false,
+            )}
+          ></ReversedListWithControls>
+        </Animated.View>
       </ThemedView>
     </>
   );

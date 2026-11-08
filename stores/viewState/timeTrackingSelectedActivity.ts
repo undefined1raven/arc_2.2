@@ -23,7 +23,7 @@ const useTimeTrackingSelectedActivity = create<TimeTrackingSelectedActivity>(
     setCategoryToEdit: (status: ARCCategoryType | null) => {
       set({ categoryToEdit: status });
     },
-  })
+  }),
 );
 
 export { useTimeTrackingSelectedActivity };
