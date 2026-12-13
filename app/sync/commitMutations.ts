@@ -3,6 +3,15 @@ import { getLocalCache } from "@/components/utils/localDb";
 import { SyncPullResponse } from "@/constants/ApiTypes";
 import { useActiveUser } from "@/stores/activeUser";
 
+const ALLOWED_FEATURE_TABLES = new Set([
+  "timeTrackingChunks",
+  "dayPlannerChunks",
+  "personalDiaryChunks",
+  "personalDiaryGroups",
+  "featureConfigChunks",
+  "budgetChunks",
+]);
+
 async function commitMutation(mutation: SyncPullResponse["mutations"][number]) {
   const {
     chunk_id,
@@ -18,6 +27,12 @@ async function commitMutation(mutation: SyncPullResponse["mutations"][number]) {
   } = mutation;
 
   console.log("processing chunk id: ", chunk_id);
+
+  if (!ALLOWED_FEATURE_TABLES.has(feature_table)) {
+    throw new Error(
+      `Disallowed feature_table in commitMutation: ${feature_table}`,
+    );
+  }
 
   const db = await getLocalCache();
   let placeholders = "?, ?, ?, ?, ?, ?";

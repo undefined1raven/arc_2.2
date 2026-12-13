@@ -63,7 +63,10 @@ async function addToOutbox(item: OutboxItem) {
       ],
     );
 
-    useOutboxStore.getState().appendOutbox(item);
+    const store = useOutboxStore.getState();
+    if (!store.outbox.some((existing) => existing.mutation_id === item.mutation_id)) {
+      store.appendOutbox(item);
+    }
 
     void syncCall();
 

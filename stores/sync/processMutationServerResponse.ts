@@ -57,6 +57,12 @@ async function processMutationServerResponse(
     })
     .catch((e) => {
       console.error("syncCursor update error", e);
+      const syncLog = useSyncLog.getState();
+      syncLog.setLastPushStatus({
+        status: "error",
+        message: "[SYNC_PUSH] Push processing failed: " + (e instanceof Error ? e.message : String(e)),
+        tx: Date.now(),
+      });
     });
 }
 

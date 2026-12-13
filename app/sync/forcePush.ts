@@ -9,11 +9,12 @@ async function forcePush() {
   const db = await getLocalCache();
   const userId = useActiveUser.getState().activeUser.userId;
   const statusIndicatorApi = useStatusIndicatorStore.getState();
-  statusIndicatorApi.setIsDownloadingFromRemoteStorage(true);
 
   if (typeof userId !== "string") {
     return;
   }
+
+  statusIndicatorApi.setIsUploadingToRemoteStorage(true);
 
   const timeTrackingChunks = await db.getAllAsync(
     `SELECT * FROM timeTrackingChunks WHERE userID = ?`,
@@ -96,9 +97,11 @@ async function forcePush() {
     }
   }
 
-  await syncPush(true);
-
-  statusIndicatorApi.setIsDownloadingFromRemoteStorage(false);
+  try {
+    await syncPush(true);
+  } finally {
+    statusIndicatorApi.setIsUploadingToRemoteStorage(false);
+  }
 }
 
 export { forcePush };

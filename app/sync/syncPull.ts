@@ -34,8 +34,8 @@ async function syncPull() {
   }
 
   const cursorRow: null | { cursor: number } = await db.getFirstAsync(
-    "SELECT cursor FROM syncCursor WHERE account_id = ?",
-    [userId],
+    "SELECT cursor FROM syncCursor WHERE account_id = ? AND device_id = ?",
+    [userId, deviceId.device_id],
   );
 
   let lastLocalCursor = cursorRow?.cursor;
@@ -83,7 +83,17 @@ async function syncPull() {
     return;
   }
 
-  await commitMutations(pullResJson);
+  try {
+    await commitMutations(pullResJson);
+  } catch (e) {
+    console.error("[SYNC_PULL] Commit failed:", e);
+    syncLog.setLastPullStatus({
+      status: "error",
+      message: "[SYNC_PULL] Commit failed: " + (e instanceof Error ? e.message : String(e)),
+      tx: Date.now(),
+    });
+    return;
+  }
 
   try {
     ///Update the last local cursor after the initial update

@@ -24,8 +24,8 @@ async function syncPush(forcePush: boolean = false) {
   }
 
   const outbox = await db.getAllAsync(
-    "SELECT * FROM syncOutbox WHERE account_id = ?",
-    [userid],
+    "SELECT * FROM syncOutbox WHERE account_id = ? AND device_id = ?",
+    [userid, deviceid],
   );
 
   const batches = [];
@@ -58,6 +58,7 @@ async function syncPush(forcePush: boolean = false) {
   }
 
   const allCommits = [];
+  const allConflicts: unknown[] = [];
   const cursors: number[] = [];
 
   for (const response of responses) {
@@ -73,12 +74,22 @@ async function syncPush(forcePush: boolean = false) {
     // @ts-ignore
     const lastCursor = responseData.lastCursor;
 
-    allCommits.push(
-      ...commitResults.flatMap((x: { commited: unknown[] }) => x.commited),
-    );
+    for (const result of commitResults) {
+      allCommits.push(...(result.commited ?? []));
+      allConflicts.push(...(result.conflicts ?? []));
+    }
 
     if (typeof lastCursor === "number") {
       cursors.push(lastCursor);
+    }
+  }
+
+  if (allConflicts.length > 0) {
+    console.warn(
+      `[SYNC_PUSH] ${allConflicts.length} conflict(s) detected during push`,
+    );
+    for (const conflict of allConflicts) {
+      console.warn("[SYNC_PUSH] Conflict:", conflict);
     }
   }
 
